@@ -1,6 +1,6 @@
 <p align="left"><img alt="OSPTEK" src="./images/logo.png" width="200" /></p>
 
-<h1 align="center">OSPTEK ESP32-P4C5-Module 开发板</h1>
+<h1 align="center">OSPTEK ESP32-P4C5 开发板</h1>
 
 <p align="center"><b>开箱即用 · 多功能扩展 · 全接口引出</b></p>
 
@@ -14,7 +14,7 @@
   <img alt="PSRAM: 32 MB" src="https://img.shields.io/badge/PSRAM-32_MB-27AE60?style=flat-square" />
 </p>
 
-<p align="center"><img alt="OSPTEK ESP32-P4C5-Module 开发板产品图" src="./images/product.png" /></p>
+<p align="center"><img alt="OSPTEK ESP32-P4C5 开发板产品图" src="./images/product.png" /></p>
 
 ## 目录
 
@@ -36,7 +36,7 @@
 
 ## 产品简介
 
-OSPTEK ESP32-P4C5-Module 开发板是一款以 **ESP32-P4C5 核心板** 为核心的多功能开发平台。
+OSPTEK ESP32-P4C5 开发板是一款以 **ESP32-P4C5 核心板** 为核心的多功能开发平台。
 底板在核心板基础上扩展出摄像头、显示屏、音频、USB 等外设接口与多重电源保护电路，
 并通过 2×2×17 排针引出 ESP32-P4 的 55 个可编程 GPIO 及 ESP32-C5 的 9 个 GPIO，
 省去自行设计底板的工作，可直接用于方案评估与二次开发。
@@ -147,20 +147,20 @@ OSPTEK ESP32-P4C5-Module 开发板是一款以 **ESP32-P4C5 核心板** 为核�
 
 ### 正面接口
 
-<p align="center"><img alt="ESP32-P4C5-Module 开发板正面接口标注" src="./images/board-front.png" width="744" /></p>
+<p align="center"><img alt="ESP32-P4C5 开发板正面接口标注" src="./images/board-front.png" width="744" /></p>
 
 核心板位于底板中央，音频、USB、调试与烧录切换电路分布在上方，四周 2×2×17 排针引出全部 GPIO；
 正面 MIPI-DSI / MIPI-CSI 接口位于底部。各器件规格见 [规格参数](#规格参数)。
 
 ### 背面接口
 
-<p align="center"><img alt="ESP32-P4C5-Module 开发板背面接口标注" src="./images/board-back.png" width="429" /></p>
+<p align="center"><img alt="ESP32-P4C5 开发板背面接口标注" src="./images/board-back.png" width="429" /></p>
 
 背面引出两个 15P 1.0 mm 的 MIPI 接口，均兼容树莓派排线；TF 卡槽位于背面上方。
 
 ### 尺寸图
 
-<p align="center"><img alt="ESP32-P4C5-Module 开发板尺寸图" src="./images/dimensions.png" width="390" /></p>
+<p align="center"><img alt="ESP32-P4C5 开发板尺寸图" src="./images/dimensions.png" width="390" /></p>
 
 | 项目     | 尺寸                    |
 | -------- | ----------------------- |
@@ -175,7 +175,7 @@ OSPTEK ESP32-P4C5-Module 开发板是一款以 **ESP32-P4C5 核心板** 为核�
 - **4 英寸** 前后壳（V1.0），适配本开发板 + 配套显示模组；背面开窗保留排针与扬声器孔，顶部预留摄像头开孔。
 - **3.95 英寸** 摄像头 180° 翻转壳，适配 3.95 寸屏与摄像头的翻转结构。
 
-<p align="center"><img alt="ESP32-P4C5-Module 开发板配套外壳宣传图" src="./images/enclosure.png" width="520" /></p>
+<p align="center"><img alt="ESP32-P4C5 开发板配套外壳宣传图" src="./images/enclosure.png" width="520" /></p>
 
 | 文件 | 说明 |
 | ---- | ---- |
@@ -217,7 +217,7 @@ RMII 引脚分配（ESP32-P4 GPIO）：
 
 ### 原理图
 
-<p align="center"><img alt="ESP32-P4C5-Module 开发板原理图" src="./images/schematic.jpg" width="900" /></p>
+<p align="center"><img alt="ESP32-P4C5 开发板原理图" src="./images/schematic.jpg" width="900" /></p>
 
 完整原理图 PDF 见 [docs/ESP32-P4C5-Module_Schematic_V1.5.pdf](./docs/ESP32-P4C5-Module_Schematic_V1.5.pdf)。
 
@@ -234,11 +234,11 @@ RMII 引脚分配（ESP32-P4 GPIO）：
 
 ## 搭载核心板
 
-本开发板搭载 **ESP32-P4C5 核心板**（`esp32-p4c5-core-board`），核心板引脚全部引出。
+本开发板搭载 **ESP32-P4C5 核心板**（`module-esp32p4c5`），核心板引脚全部引出。
 核心板的规格参数、引脚定义等详细资料见其独立仓库：
 
-- GitHub：<https://github.com/osptek/esp32-p4c5-core-board>
-- Gitee：<https://gitee.com/osptek/esp32-p4c5-core-board>
+- GitHub：<https://github.com/osptek/module-esp32p4c5>
+- Gitee：<https://gitee.com/osptek/module-esp32p4c5>
 
 ## 已适配摄像头
 
@@ -288,7 +288,7 @@ P4 端应用再通过 `esp_wifi_remote` + `esp_hosted` 组件使用无线功能�
 ## 仓库结构
 
 ```
-devboard-esp32p4c5_module/
+devboard-esp32p4c5/
 ├── README.md          # 产品说明（本文档）
 ├── README_EN.md       # 英文说明
 ├── docs/              # 使用指南、原理图、外壳 STEP、PoE 转接板、摄像头/天线等资料

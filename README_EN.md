@@ -1,6 +1,6 @@
 <p align="left"><img alt="OSPTEK" src="./images/logo.png" width="200" /></p>
 
-<h1 align="center">OSPTEK ESP32-P4C5-Module Dev Board</h1>
+<h1 align="center">OSPTEK ESP32-P4C5 Development Board</h1>
 
 <p align="center"><b>Ready to Use · Multi-Function Expansion · Full I/O Breakout</b></p>
 
@@ -14,7 +14,7 @@
   <img alt="PSRAM: 32 MB" src="https://img.shields.io/badge/PSRAM-32_MB-27AE60?style=flat-square" />
 </p>
 
-<p align="center"><img alt="OSPTEK ESP32-P4C5-Module Dev Board" src="./images/product.png" /></p>
+<p align="center"><img alt="OSPTEK ESP32-P4C5 Development Board" src="./images/product.png" /></p>
 
 ## Contents
 
@@ -23,7 +23,7 @@
 - [Applications](#applications)
 - [Specifications](#specifications)
 - [Hardware Resources](#hardware-resources)
-- [Core Board](#core-board)
+- [Module](#module)
 - [Compatible Cameras](#compatible-cameras)
 - [Get Started](#get-started)
 - [Repository Structure](#repository-structure)
@@ -36,8 +36,8 @@
 
 ## Overview
 
-The OSPTEK ESP32-P4C5-Module Dev Board is a multi-function development platform built around the
-**ESP32-P4C5 Core Board**. The carrier expands the core board with camera, display, audio, and USB
+The OSPTEK ESP32-P4C5 Development Board is a multi-function development platform built around the
+**ESP32-P4C5 Module**. The carrier expands the module with camera, display, audio, and USB
 interfaces plus multi-path power protection, and breaks out 55 programmable GPIOs from ESP32-P4 and
 9 GPIOs from ESP32-C5 via 2×2×17 pin headers. You can evaluate and develop without designing your
 own carrier board.
@@ -49,7 +49,7 @@ Bluetooth 5 (LE), and IEEE 802.15.4 (Zigbee / Thread) wireless connectivity.
 
 ## Features
 
-- 🚀 **Ready to Use**: core board + carrier in one — power on and start evaluating
+- 🚀 **Ready to Use**: module + carrier in one — power on and start evaluating
 - ⚡ **High-Performance Dual-Core**: ESP32-P4 dual-core RISC-V, up to 400 MHz, 16 MB Flash + 32 MB PSRAM
 - 🎨 **Rich Multimedia**: JPEG codec, H.264 encoding, PPA, and ISP for image and video workloads
 - 📶 **Wireless Connectivity**: Wi-Fi 6 (2.4/5 GHz dual-band), Bluetooth 5 (LE), IEEE 802.15.4 (Zigbee / Thread)
@@ -79,7 +79,7 @@ Bluetooth 5 (LE), and IEEE 802.15.4 (Zigbee / Thread) wireless connectivity.
 
 | Item       | Specification                                      |
 | ---------- | -------------------------------------------------- |
-| Core Board | ESP32-P4C5 Core Board (88-pin stamp hole)          |
+| Module | ESP32-P4C5 Module (88-pin stamp hole)          |
 | Main Chip  | Espressif ESP32-P4 (2 × HP RISC-V + 1 × LP core)   |
 | Clock      | Up to 400 MHz                                      |
 | ROM        | 128 KB HP ROM + 16 KB LP ROM                       |
@@ -95,7 +95,7 @@ Bluetooth 5 (LE), and IEEE 802.15.4 (Zigbee / Thread) wireless connectivity.
 | Wi-Fi         | Wi-Fi 6 (2.4 / 5 GHz dual-band)           |
 | Bluetooth     | Bluetooth 5 (LE)                          |
 | Other         | IEEE 802.15.4 (Zigbee / Thread)           |
-| Antenna       | IPEX-1 connector on the core board        |
+| Antenna       | IPEX-1 connector on the module        |
 
 ### Camera & Display
 
@@ -149,22 +149,22 @@ Bluetooth 5 (LE), and IEEE 802.15.4 (Zigbee / Thread) wireless connectivity.
 
 ### Front Side Interfaces
 
-<p align="center"><img alt="ESP32-P4C5-Module Dev Board front-side interface callouts" src="./images/board-front_en.png" width="744" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board front-side interface callouts" src="./images/board-front_en.png" width="744" /></p>
 
-The core board sits in the center; audio, USB, debug and flash-switch circuits are along the top, and
+The module sits in the center; audio, USB, debug and flash-switch circuits are along the top, and
 2×2×17 headers around the edge break out all GPIOs. The front MIPI-DSI / MIPI-CSI connectors are at the
 bottom. See [Specifications](#specifications) for component details.
 
 ### Back Side Interfaces
 
-<p align="center"><img alt="ESP32-P4C5-Module Dev Board back-side interface callouts" src="./images/board-back_en.png" width="429" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board back-side interface callouts" src="./images/board-back_en.png" width="429" /></p>
 
 Two 15P 1.0 mm MIPI connectors on the back are Raspberry Pi cable–compatible; the TF card slot is
 near the top of the back side.
 
 ### Dimensions
 
-<p align="center"><img alt="ESP32-P4C5-Module Dev Board dimensions" src="./images/dimensions_en.png" width="390" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board dimensions" src="./images/dimensions_en.png" width="390" /></p>
 
 | Item            | Dimension                         |
 | --------------- | --------------------------------- |
@@ -179,7 +179,7 @@ Two optional enclosures:
 - **4-inch** front/back shells (V1.0) for this board with a matching display. The back shell keeps header windows and a speaker grille; the top has a camera cutout.
 - **3.95-inch** camera enclosure with a 180° flip case, for a 3.95-inch display and camera.
 
-<p align="center"><img alt="ESP32-P4C5-Module Dev Board enclosure promo" src="./images/enclosure.png" width="520" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board enclosure promo" src="./images/enclosure.png" width="520" /></p>
 
 | File | Description |
 | ---- | ----------- |
@@ -222,7 +222,7 @@ RMII pin mapping (ESP32-P4 GPIO):
 
 ### Schematic
 
-<p align="center"><img alt="ESP32-P4C5-Module Dev Board schematic" src="./images/schematic.jpg" width="900" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board schematic" src="./images/schematic.jpg" width="900" /></p>
 
 Full schematic PDF: [docs/ESP32-P4C5-Module_Schematic_V1.5.pdf](./docs/ESP32-P4C5-Module_Schematic_V1.5.pdf).
 
@@ -237,13 +237,13 @@ Carrier PCBA 3D model (STEP): [docs/ESP32-P4C5-Module_Carrier_V1.5.step](./docs/
 | 20260228 | V1.3 | MIPI-CSI reset pull-up changed to 1.8 V (open-drain IO recommended); carrier compatible with P4C6 and P4C5 modules |
 | 20260901 | V1.5 | Added configurable 0 Ω C5/C6 BOOT-selection links                                                |
 
-## Core Board
+## Module
 
-This dev board carries the **ESP32-P4C5 Core Board** (`esp32-p4c5-core-board`) with all core-board
+This dev board carries the **ESP32-P4C5 Module** (`module-esp32p4c5`) with all module
 pins broken out. Specs and pinout details are in its dedicated repositories:
 
-- GitHub: <https://github.com/osptek/esp32-p4c5-core-board>
-- Gitee: <https://gitee.com/osptek/esp32-p4c5-core-board>
+- GitHub: <https://github.com/osptek/module-esp32p4c5>
+- Gitee: <https://gitee.com/osptek/module-esp32p4c5>
 
 ## Compatible Cameras
 
@@ -265,7 +265,7 @@ see Espressif docs:
 
 ### C5 Wireless Co-processor Firmware
 
-ESP32-P4 has no built-in radio. Wi-Fi / Bluetooth is provided over SDIO by the **ESP32-C5** on the core board.
+ESP32-P4 has no built-in radio. Wi-Fi / Bluetooth is provided over SDIO by the **ESP32-C5** on the module.
 The C5 runs Espressif's [ESP-Hosted-MCU](https://github.com/espressif/esp-hosted-mcu) co-processor firmware,
 and P4 applications use wireless through the `esp_wifi_remote` + `esp_hosted` components.
 
@@ -294,7 +294,7 @@ Steps:
 ## Repository Structure
 
 ```
-devboard-esp32p4c5_module/
+devboard-esp32p4c5/
 ├── README.md          # Chinese product docs
 ├── README_EN.md       # English product docs (this file)
 ├── docs/              # User guide, schematic, enclosure STEP, PoE adapter, camera/antenna files
