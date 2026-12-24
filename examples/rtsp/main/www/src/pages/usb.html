@@ -1,0 +1,26 @@
+<!-- USB (UVC) camera status and controls -->
+<div class="grid page" id="page-usb" hidden>
+
+  <!-- USB (UVC) camera -->
+  <div class="card" id="usb-card" style="grid-column: 1 / -1;">
+    <h2>USB Camera</h2>
+    <div class="live-grid">
+      <div class="info-item"><div class="key">Status</div><div class="val" id="usb-state">–</div></div>
+      <div class="info-item"><div class="key">Device</div><div class="val" id="usb-device">–</div></div>
+      <div class="info-item"><div class="key">Format</div><div class="val" id="usb-format">–</div></div>
+      <div class="info-item"><div class="key">Frame rate</div><div class="val" id="usb-fps">–</div></div>
+      <div class="info-item"><div class="key">Bitrate</div><div class="val" id="usb-kbps">–</div></div>
+      <div class="info-item"><div class="key">Keyframe every</div><div class="val" id="usb-gop">–</div></div>
+    </div>
+    <div class="control-hint" id="usb-hint">Plug a UVC camera that offers H.264 into the board's USB-A port. It is relayed without re-encoding at <span id="usb-url"></span>.</div>
+    <div id="usb-ctrls" style="display:none; margin-top:16px;">
+      <div class="control-hint">This camera always sets its own exposure; these steer it. Changes are saved and applied each time the camera connects.</div>
+      <div id="usb-ctrl-rows"></div>
+      <div class="btn-row">
+        <button class="reload-btn" id="usb-ctrl-reset">Camera defaults</button>
+      </div>
+      <div id="usb-ctrl-status" class="status"></div>
+    </div>
+  </div>
+
+</div>

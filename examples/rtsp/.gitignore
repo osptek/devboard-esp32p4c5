@@ -1,0 +1,8 @@
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+__pycache__/
+
+# Your Wi-Fi network and password (see wifi_default.h.example)
+main/wifi_default.h

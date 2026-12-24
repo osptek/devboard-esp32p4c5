@@ -1,0 +1,150 @@
+--- a/uvc_host.c
++++ b/uvc_host.c
+@@ -3,6 +3,7 @@
+  *
+  * SPDX-License-Identifier: Apache-2.0
+  */
++/* Modified for the RTSP camera example: stream close fails instead of hanging (see ../usb_host_uvc.patch) */
+ 
+ #include <inttypes.h>
+ #include <limits.h>
+@@ -448,7 +449,10 @@
+     uvc_transfers_free(uvc_stream);
+     uvc_frame_free(uvc_stream);
+     // We don't check the error code of usb_host_device_close, as the close might fail, if someone else is still using the device (not all interfaces are released)
+-    usb_host_device_close(p_uvc_host_driver->usb_client_hdl, uvc_stream->constant.dev_hdl); // Gracefully continue on error
++    esp_err_t err = usb_host_device_close(p_uvc_host_driver->usb_client_hdl, uvc_stream->constant.dev_hdl); // Gracefully continue on error
++    if (err != ESP_OK) {
++        ESP_LOGW(TAG, "Device close failed: %s", esp_err_to_name(err));
++    }
+     free(uvc_stream);
+ }
+ 
+@@ -935,8 +939,26 @@
+         }
+     }
+ 
+-    // Release all interfaces
+-    ESP_ERROR_CHECK_WITHOUT_ABORT(usb_host_interface_release(p_uvc_host_driver->usb_client_hdl, uvc_stream->constant.dev_hdl, uvc_stream->constant.bInterfaceNumber));
++    // Release all interfaces. The release fails (ESP_ERR_INVALID_STATE) while
++    // transfers are still in flight on the streaming endpoint, as when the
++    // camera stopped answering and the stop's SET_INTERFACE timed out. The
++    // stock driver then went on to close the device, which failed too, and
++    // kept the device open for good. Give the transfers time to finish; do
++    // not halt the endpoint to hurry them: with the camera wedged the channel
++    // never reports halted, and usb_host_endpoint_halt() waits for that
++    // forever (seen: the caller blocked for hours). If they do not finish,
++    // fail and keep the stream, so that the caller can take the port down
++    // (which retires the transfers) and close it again.
++    esp_err_t rel = usb_host_interface_release(p_uvc_host_driver->usb_client_hdl, uvc_stream->constant.dev_hdl, uvc_stream->constant.bInterfaceNumber);
++    for (int i = 0; rel == ESP_ERR_INVALID_STATE && i < 25; i++) {
++        vTaskDelay(pdMS_TO_TICKS(20));
++        rel = usb_host_interface_release(p_uvc_host_driver->usb_client_hdl, uvc_stream->constant.dev_hdl, uvc_stream->constant.bInterfaceNumber);
++    }
++    if (rel != ESP_OK) {
++        ESP_LOGE(TAG, "Interface release failed: %s; stream kept open", esp_err_to_name(rel));
++        ret = rel;
++        goto exit;
++    }
+ 
+     UVC_ENTER_CRITICAL();
+     SLIST_REMOVE(&p_uvc_host_driver->uvc_stream_list, uvc_stream, uvc_host_stream_s, list_entry);
+--- a/uvc_isoc.c
++++ b/uvc_isoc.c
+@@ -3,6 +3,7 @@
+  *
+  * SPDX-License-Identifier: Apache-2.0
+  */
++/* Modified for the RTSP camera example: lost data is reported, frame start detection (see ../usb_host_uvc.patch) */
+ 
+ #include <stdbool.h>
+ #include <string.h> // For memcpy
+@@ -54,6 +55,19 @@
+         return; // If the streaming was turned off, we don't have to do anything
+     }
+ 
++    /* Local patch (usb_host_uvc.patch): this driver declares
++     * UVC_HOST_TRANSFER_ERROR but never sent it, so lost data was invisible. */
++#define REPORT_ERROR(code) do { \
++        uvc_host_stream_callback_t report_cb = uvc_stream->constant.stream_cb; \
++        if (report_cb) { \
++            const uvc_host_stream_event_data_t report_event = { \
++                .type = UVC_HOST_TRANSFER_ERROR, \
++                .transfer_error = { .error = (code) }, \
++            }; \
++            report_cb(&report_event, uvc_stream->constant.cb_arg); \
++        } \
++    } while (0)
++
+     const uint8_t *payload = transfer->data_buffer;
+     for (int i = 0; i < transfer->num_isoc_packets; i++) {
+         usb_isoc_packet_desc_t *isoc_desc = &transfer->isoc_packet_desc[i];
+@@ -71,10 +85,12 @@
+         case USB_TRANSFER_STATUS_STALL:
+             ESP_LOGW(TAG, "usb err %d", isoc_desc->status);
+             uvc_stream->single_thread.skip_current_frame = true;
++            REPORT_ERROR(ESP_FAIL);
+             goto next_isoc_packet; // Data corrupted
+ 
+         case USB_TRANSFER_STATUS_TIMED_OUT:
+         case USB_TRANSFER_STATUS_SKIPPED:
++            REPORT_ERROR(ESP_ERR_TIMEOUT);
+             goto next_isoc_packet; // Skipped and timed out ISOC transfers are not an issue
+         default:
+             assert(false);
+@@ -87,6 +103,7 @@
+             if (isoc_desc->actual_num_bytes != 0) {
+                 // Only skip the frame if we received some data (otherwise it's just an empty packet, which is not an issue by itself)
+                 uvc_stream->single_thread.skip_current_frame = true;
++                REPORT_ERROR(ESP_ERR_INVALID_RESPONSE);
+             }
+             goto next_isoc_packet;
+         }
+@@ -106,10 +123,20 @@
+         if (payload_header->bmHeaderInfo.error) {
+             ESP_LOGW(TAG, "frame error");
+             uvc_stream->single_thread.skip_current_frame = true;
++            REPORT_ERROR(ESP_ERR_INVALID_CRC);
+         }
+ #endif // CONFIG_UVC_CHECK_PAYLOAD_HEADER_ERR
+ 
+-        const bool start_of_frame = (uvc_stream->single_thread.current_frame_id != payload_header->bmHeaderInfo.frame_id);
++        /* Local patch (usb_host_uvc.patch): data arriving after a frame
++         * was closed by EoF starts a new frame even when the frame ID did not
++         * toggle. The Grandstream GUV3100 skips a frame now and then and does
++         * not toggle the frame ID for the next one; the driver dropped that
++         * whole (intact) frame as data with no open frame, reported as a
++         * frame buffer overflow, and viewers saw H.264 corruption until the
++         * next keyframe. Not while a damaged frame is being skipped. */
++        const bool start_of_frame = (uvc_stream->single_thread.current_frame_id != payload_header->bmHeaderInfo.frame_id) ||
++                                    (!UVC_ATOMIC_LOAD(uvc_stream->dynamic.current_frame) &&
++                                     !uvc_stream->single_thread.skip_current_frame);
+         if (start_of_frame) {
+             /* A frame still open at the frame-ID toggle means the camera sent no EoF.
+              * Deliver it here, while skip_current_frame still describes it. */
+@@ -120,6 +147,9 @@
+                                                  unterminated_frame && !uvc_stream->single_thread.skip_current_frame);
+             UVC_EXIT_CRITICAL();
+ 
++            if (unterminated_frame && uvc_stream->single_thread.skip_current_frame) {
++                REPORT_ERROR(ESP_ERR_INVALID_ARG); // complete frame thrown away, otherwise silently
++            }
+             if (unterminated_frame) {
+                 bool return_frame = true;
+                 if (invoke_unterminated_cb) {
+@@ -207,8 +237,15 @@
+             // Only invoke the callback if streaming is active, a frame callback exists,
+             // and we have a valid frame to pass to the user.
+             const bool invoke_fb_callback = (uvc_stream->dynamic.streaming && uvc_stream->constant.frame_cb && this_frame && !uvc_stream->single_thread.skip_current_frame);
++            const bool discarded = this_frame && uvc_stream->single_thread.skip_current_frame;
+             UVC_EXIT_CRITICAL();
++            /* Local patch: the frame has ended; whether the next one is kept
++             * is decided by its own packets (see start_of_frame above). */
++            uvc_stream->single_thread.skip_current_frame = false;
+ 
++            if (discarded) {
++                REPORT_ERROR(ESP_ERR_INVALID_ARG); // complete frame thrown away, otherwise silently
++            }
+             if (invoke_fb_callback) {
+                 return_frame = uvc_stream->constant.frame_cb(this_frame, uvc_stream->constant.cb_arg);
+             }
