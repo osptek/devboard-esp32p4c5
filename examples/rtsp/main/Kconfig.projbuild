@@ -347,15 +347,18 @@ menu "RTSP Camera Configuration"
 
         config VIDEO_MAIN_QP_MAX
             int "Main stream H.264 maximum QP"
-            default 34
+            default 44
             range 10 51
             help
-                Upper bound on the quantiser (higher = coarser). The hardware
-                rate control does not use its bitrate budget on static scenes
-                and drifts to this ceiling: at 40 the picture went soft and
-                "breathed" after motion, at ~1.2 of 4 Mbit/s. Lower values are
-                sharper but can exceed VIDEO_MAIN_BITRATE_KBPS (32: ~5.8
-                Mbit/s on a static indoor scene).
+                Upper bound on the quantiser (higher = coarser). It takes
+                priority over VIDEO_MAIN_BITRATE_KBPS: if the picture needs
+                more bits at this QP, the bitrate goes over the target. In a
+                dark room, with sensor noise at full gain, 34 gave 27 Mbit/s
+                and 44 gave 4 Mbit/s for a 4 Mbit/s target. Several viewers
+                at 27 Mbit/s overload a 100 Mbit/s link.
+                On static scenes the hardware rate control may drift towards
+                this ceiling, so lower values keep a well-lit still picture
+                sharper.
 
         config VIDEO_MAIN_IDR_INTERVAL_S
             int "Main stream keyframe (IDR) interval (seconds)"

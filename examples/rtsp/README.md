@@ -170,7 +170,7 @@ keyframe.
 | `co-processor did not answer` in the log | The ESP32-C5 has no ESP-Hosted firmware: flash it (step 2). |
 | Wi-Fi connects but the camera cannot be reached | Set `CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=20000` in `sdkconfig.defaults`. |
 | Video over Wi-Fi stutters | Fit the antenna and use one viewer; several viewers work best over Ethernet. |
-| The bitrate is far above 4 Mbit/s | Detailed scenes can exceed the target, because `VIDEO_MAIN_QP_MAX` limits how far quality may drop. Raise it (for example to 40) for a lower bitrate and a softer picture. |
+| The bitrate is far above 4 Mbit/s | The encoder may not lower the quality beyond `VIDEO_MAIN_QP_MAX` (default 44), even to meet the target. Sensor noise in dim light needs the most bits. Raise the limit for a lower bitrate, or lower it for a sharper picture. |
 | Flashing stops partway | Use a lower speed: `idf.py -p PORT -b 115200 flash`. |
 | The first start after power-on resets once | Expected on this chip revision; the second start is normal. |
 | The board restarts when a USB camera is plugged in | The supply voltage dips: use a direct USB-C cable and a good 5 V supply. |
