@@ -68,7 +68,9 @@ static const isp_tuning_t s_defaults_sc2336 = {
     .denoise_matrix = { { 2, 4, 2 }, { 4, 5, 4 }, { 2, 4, 2 } },
     .sharpen_enable = true,
     .sharpen_h_thresh = 25,
-    .sharpen_l_thresh = 5,
+    /* At 5 the sharpener amplified the 2x2 Bayer-cell differences in flat
+     * sky into a visible grid. */
+    .sharpen_l_thresh = 20,
     .sharpen_h_coeff  = 1.925f,
     .sharpen_m_coeff  = 1.825f,
     .sharpen_matrix   = { { 1, 2, 1 }, { 2, 2, 2 }, { 1, 2, 1 } },

@@ -148,7 +148,7 @@ static const builtin_preset_t s_builtin[] = {
             .denoise_matrix = { { 2, 4, 2 }, { 4, 5, 4 }, { 2, 4, 2 } },
             .sharpen_enable = true,
             .sharpen_h_thresh = 25,
-            .sharpen_l_thresh = 5,
+            .sharpen_l_thresh = 20,
             .sharpen_h_coeff  = 1.925f,
             .sharpen_m_coeff  = 1.825f,
             .sharpen_matrix   = { { 1, 2, 1 }, { 2, 2, 2 }, { 1, 2, 1 } },
@@ -160,14 +160,11 @@ static const builtin_preset_t s_builtin[] = {
         },
     },
     {
-        /* Outdoor daylight. As "Indoor Natural Light", except:
-         * - fixed white balance (automatic adjustments off): a view of green
-         *   hills and sky has nothing grey, and the automatic loop took the
-         *   hillside for grey and pushed blue far too high. While this preset
-         *   is active, automatic switching does not run: it reads the
-         *   automatic white balance.
-         * - sharpening low threshold 20 (was 5): the sharpener amplified the
-         *   2x2 Bayer-cell differences in flat sky into a dot grid. */
+        /* Outdoor daylight. As "Indoor Natural Light", but with fixed white
+         * balance (automatic adjustments off): a view of green hills and sky
+         * has nothing grey, and the automatic loop took the hillside for grey
+         * and pushed blue far too high. While this preset is active, automatic
+         * switching does not run: it reads the automatic white balance. */
         .sensor = "sc2336",
         .name   = "Outdoor Natural Light",
         .wb = {
