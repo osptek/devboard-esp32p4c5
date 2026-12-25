@@ -86,6 +86,14 @@ cameras:
   镜头，在评分最高处停下。
 - **USB 摄像头（USB camera）**：摄像头状态及其自带的控制项。
 
+**概览（Overview）**
+
+<p align="center"><img alt="概览页面：视频流、网络和摄像头状态" src="./images/web-overview.png" width="800" /></p>
+
+**SC2336 摄像头（SC2336 camera）**
+
+<p align="center"><img alt="SC2336 摄像头页面：预设、白平衡和图像处理" src="./images/web-camera.png" width="700" /></p>
+
 网页使用 JSON API，您也可以直接调用；接口列表见
 [`main/web_server.c`](main/web_server.c) 文件开头。例如：
 

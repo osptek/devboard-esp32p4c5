@@ -90,6 +90,14 @@ Open `http://<ip>/`:
   lens: turn it slowly and stop where the score peaks.
 - **USB camera:** status and the camera's own controls.
 
+**Overview**
+
+<p align="center"><img alt="Overview page: streams, network and camera status" src="./images/web-overview.png" width="800" /></p>
+
+**SC2336 camera**
+
+<p align="center"><img alt="SC2336 camera page: presets, white balance and image processing" src="./images/web-camera.png" width="700" /></p>
+
 The page uses a JSON API that you can call yourself; the endpoints are listed at
 the top of [`main/web_server.c`](main/web_server.c). For example:
 
