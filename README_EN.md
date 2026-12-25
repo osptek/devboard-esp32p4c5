@@ -291,6 +291,12 @@ Steps:
 > - The merged image must be flashed at **`0x0`**, not at the app offset `0x10000`.
 > - Keep the P4-side `esp_hosted` component version in line with the C5 firmware (2.12.x); a large version gap may break host–slave communication.
 
+### Examples
+
+| Example | Description | ESP-IDF |
+| ------- | ----------- | ------- |
+| [RTSP network camera](./examples/rtsp/README_EN.md) | Streams 1080p 15 fps H.264 video with sound from the SC2336 camera over RTSP, on Ethernet (with the PoE Ethernet adapter) or Wi-Fi, with a web page, USB camera support and firmware updates over the network | v6.1.1 |
+
 ## Repository Structure
 
 ```
@@ -298,6 +304,7 @@ devboard-esp32p4c5/
 ├── README.md          # Chinese product docs
 ├── README_EN.md       # English product docs (this file)
 ├── docs/              # User guide, schematic, enclosure STEP, PoE adapter, camera/antenna files
+├── examples/          # Example projects (ESP-IDF)
 ├── firmware/          # C5 wireless co-processor firmware (ESP-Hosted, flash C5 @ 0x0)
 └── images/            # Images used by the README
 ```
@@ -368,6 +375,7 @@ For technical questions or business inquiries, feel free to contact us:
 
 - Repository materials (docs, schematics, enclosure models, images, etc.): [CC BY-NC-SA 4.0](./LICENSE). Credit OSPTEK when sharing or adapting; non-commercial use only. Contact us for commercial licensing.
 - The C5 firmware in `firmware/` is built from Espressif ESP-Hosted-MCU and remains under Apache-2.0.
+- The example in `examples/rtsp/` is licensed under [Apache-2.0](./examples/rtsp/LICENSE).
 - Third-party materials (e.g. the SC2336 datasheet) remain the property of their respective owners.
 
 ---
