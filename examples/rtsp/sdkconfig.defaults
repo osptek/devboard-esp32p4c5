@@ -1,0 +1,123 @@
+# OSPTEK ESP32-P4C5 development board with an SC2336 camera module.
+# Delete sdkconfig after changing this file, or the change is not picked up.
+CONFIG_IDF_TARGET="esp32p4"
+
+# ESP32-P4 rev v3.x
+CONFIG_ESP32P4_SELECTS_REV_LESS_V3=n
+CONFIG_ESP32P4_REV_MIN_301=y
+
+# 16 MB flash, a Boya part (JEDEC 0x684018). Without the chip driver IDF warns
+# at boot and uses the generic one, which also works.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPI_FLASH_SUPPORT_BOYA_CHIP=y
+
+# 32 MB in-package PSRAM at 200 MHz: 80 MHz limits 1080p H.264 to ~3 fps
+CONFIG_IDF_EXPERIMENTAL_FEATURES=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_HEX=y
+CONFIG_SPIRAM_SPEED_200M=y
+CONFIG_SPIRAM_BOOT_INIT=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=32768
+
+# Two app slots for over-the-air updates. A new image must mark itself valid
+# (after it has run healthily for a while) or the bootloader rolls back.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+
+# FreeRTOS in IRAM and newlib instead of picolibc: IDF v6 changed both
+# defaults, and this is the combination the streaming was measured with
+CONFIG_FREERTOS_IN_IRAM=y
+CONFIG_LIBC_NEWLIB=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+CONFIG_LOG_MAXIMUM_LEVEL_DEBUG=y
+
+# --- Camera ----------------------------------------------------------------
+
+# SC2336, 1080p RAW10 at a real 15 fps: the 30 fps mode with a doubled frame
+# length, so the exposure can reach 60 ms in low light instead of doubling the
+# gain. This mode is a local addition to the driver (components/README.md).
+CONFIG_CAMERA_SC2336=y
+CONFIG_CAMERA_SC2336_AUTO_DETECT_MIPI_INTERFACE_SENSOR=y
+CONFIG_CAMERA_SC2336_MIPI_RAW8_1280X720_30FPS=n
+CONFIG_CAMERA_SC2336_MIPI_RAW10_1920X1080_15FPS=y
+CONFIG_CAMERA_SC2336_MIPI_DEFAULT_FMT_RAW10_1920X1080_15FPS=y
+# The IPA JSON runs auto-exposure only; white balance and the ISP stages are
+# the firmware's (main/isp_tuning.c)
+CONFIG_CAMERA_SC2336_CUSTOMIZED_IPA_JSON_CONFIGURATION_FILE=y
+CONFIG_CAMERA_SC2336_CUSTOMIZED_IPA_JSON_CONFIGURATION_FILE_PATH="main/cfg/sc2336_custom.json"
+
+CONFIG_ESP_VIDEO_ENABLE_MIPI_CSI_VIDEO_DEVICE=y
+CONFIG_ESP_VIDEO_ENABLE_ISP_VIDEO_DEVICE=y
+CONFIG_ESP_VIDEO_ENABLE_ISP_PIPELINE_CONTROLLER=y
+# =n keeps the CSI driver's backup buffer ON (the option name is inverted);
+# without it an empty free queue makes the driver overwrite the buffer being
+# encoded
+CONFIG_ESP_VIDEO_DISABLE_MIPI_CSI_DRIVER_BACKUP_BUFFER=n
+# main/h264_encoder.c drives the hardware encoder through esp_h264 directly
+CONFIG_ESP_VIDEO_ENABLE_HW_H264_VIDEO_DEVICE=n
+# Set =n to see ISP errors (fifo overflow, data type) when diagnosing a camera
+# that delivers no frames; a flood of them can trip the watchdog
+CONFIG_ESP_VIDEO_DISABLE_ISP_ERROR_INTERRUPT=y
+
+# --- Video -----------------------------------------------------------------
+
+# Constant 15 fps with a keyframe every second: Frigate cuts recordings and
+# starts live view on keyframes; HomeKit Secure Video accepts up to 4 s
+CONFIG_VIDEO_MAIN_BITRATE_KBPS=4096
+CONFIG_VIDEO_MAIN_FPS=15
+CONFIG_VIDEO_MAIN_IDR_INTERVAL_S=1
+
+# --- USB (UVC) camera --------------------------------------------------------
+
+# UVC configuration descriptors list every format and size, typically 1-4 KB;
+# the 256-byte default aborts enumeration
+CONFIG_USB_HOST_CONTROL_TRANSFER_MAX_SIZE=4096
+
+# --- Network ---------------------------------------------------------------
+
+# Ethernet through the optional PoE adapter V1.2 (IP101). Without the adapter
+# Wi-Fi takes over after a few seconds; set =n for a Wi-Fi-only board.
+CONFIG_ETH_ENABLE=y
+CONFIG_ETH_USE_ESP32_EMAC=y
+
+# Wi-Fi through the ESP32-C5 (ESP-Hosted over SDIO): GPIO18 CLK, GPIO19 CMD,
+# GPIO14-17 D0-D3, GPIO54 -> C5 CHIP_PU. If Wi-Fi connects and gets an address
+# but passes no traffic, try the SDIO clock at 20000.
+CONFIG_WIFI_FALLBACK_ENABLE=y
+CONFIG_SLAVE_IDF_TARGET_ESP32C5=y
+CONFIG_ESP_HOSTED_CP_TARGET_ESP32C5=y
+CONFIG_ESP_HOSTED_SDIO_HOST_INTERFACE=y
+CONFIG_ESP_HOSTED_SDIO_4_BIT_BUS=y
+CONFIG_ESP_HOSTED_SDIO_CLOCK_FREQ_KHZ=40000
+CONFIG_ESP_HOSTED_SDIO_PIN_CLK=18
+CONFIG_ESP_HOSTED_SDIO_PIN_CMD=19
+CONFIG_ESP_HOSTED_SDIO_PIN_D0=14
+CONFIG_ESP_HOSTED_SDIO_PIN_D1=15
+CONFIG_ESP_HOSTED_SDIO_PIN_D2=16
+CONFIG_ESP_HOSTED_SDIO_PIN_D3=17
+CONFIG_ESP_HOSTED_SDIO_GPIO_RESET_SLAVE=54
+# A C5 that does not answer only disables Wi-Fi (main/network.c). Letting
+# esp_hosted restart the host would make that a reset loop.
+CONFIG_ESP_HOSTED_HOST_RESTART_NO_COMMUNICATION_WITH_SLAVE=n
+# The buffer pool never frees: Wi-Fi viewers would hold internal RAM for good
+CONFIG_ESP_HOSTED_USE_MEMPOOL=n
+
+# 2 listeners + up to 7 web clients + up to 4 RTSP viewers on each of 2
+# streams exceed the default of 16 sockets
+CONFIG_LWIP_MAX_SOCKETS=32
+CONFIG_LWIP_MAX_ACTIVE_TCP=32
+CONFIG_LWIP_SO_RCVBUF=y
+CONFIG_LWIP_PPP_SUPPORT=n
+# 16 KB per connection allows fast retransmit of a segment dropped on Wi-Fi;
+# with 32 KB, two viewers' keyframe bursts overran the co-processor's queue
+CONFIG_LWIP_TCP_SND_BUF_DEFAULT=16384
+CONFIG_LWIP_TCPIP_TASK_STACK_SIZE=4096
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+CONFIG_HTTPD_MAX_URI_LEN=512
+CONFIG_HTTPD_ERR_RESP_NO_DELAY=y

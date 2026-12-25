@@ -285,6 +285,12 @@ P4 端应用再通过 `esp_wifi_remote` + `esp_hosted` 组件使用无线功能�
 > - 合并包必须烧到 **`0x0`**，不要当成应用分区烧到 `0x10000`。
 > - P4 端 `esp_hosted` 组件版本建议与 C5 固件保持一致（2.12.x），版本差异过大可能导致通信失败。
 
+### 示例程序
+
+| 示例 | 说明 | ESP-IDF |
+| ---- | ---- | ------- |
+| [RTSP 网络摄像头](./examples/rtsp/README.md) | 使用 SC2336 摄像头，通过 RTSP 输出带声音的 1080p 15 fps H.264 视频；支持以太网（需 PoE 以太网转接板）和 Wi-Fi、网页控制、USB 摄像头和网络固件更新 | v6.1.1 |
+
 ## 仓库结构
 
 ```
@@ -292,6 +298,7 @@ devboard-esp32p4c5/
 ├── README.md          # 产品说明（本文档）
 ├── README_EN.md       # 英文说明
 ├── docs/              # 使用指南、原理图、外壳 STEP、PoE 转接板、摄像头/天线等资料
+├── examples/          # 示例程序（ESP-IDF 工程）
 ├── firmware/          # C5 无线协处理器固件（ESP-Hosted，烧 C5 · 0x0）
 └── images/            # README 及文档使用的图片
 ```
@@ -369,6 +376,7 @@ devboard-esp32p4c5/
 
 - 本仓库资料（文档、原理图、外壳模型、图片等）：[CC BY-NC-SA 4.0](./LICENSE)，转载或修改请注明出处，不得用于商业用途，如需商业授权请联系我们
 - `firmware/` 中的 C5 固件基于乐鑫 ESP-Hosted-MCU 编译，沿用其 Apache-2.0 许可证
+- `examples/rtsp/` 示例程序采用 [Apache-2.0](./examples/rtsp/LICENSE) 许可证
 - 第三方资料（如 SC2336 数据手册）版权归原厂所有
 
 ---
