@@ -1,0 +1,13 @@
+/*
+ * SPDX-FileCopyrightText: 2026 Stephen Cox
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+/*
+ * First-boot Wi-Fi network. Copy to main/wifi_default.h (gitignored) and
+ * fill in. Used until a network is saved through POST /api/wifi or the web
+ * page; needed without the PoE Ethernet adapter, as the camera otherwise has
+ * no way onto a network. Rebuild after changing it.
+ */
+#define WIFI_DEFAULT_SSID     "my-network"
+#define WIFI_DEFAULT_PASSWORD "my-password"
