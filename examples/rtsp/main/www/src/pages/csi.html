@@ -1,0 +1,221 @@
+<!-- MIPI CSI camera module (SC2336): presets, white balance, image processing, V4L2 controls.
+     Settings and presets are saved per module. Elements with class "sensor-black-level" only
+     apply where the module has a black-level register. -->
+<div class="grid page" id="page-csi" hidden>
+
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2><span class="sensor-name">MIPI</span> camera module</h2>
+    <div class="control-hint" id="module-hint">Detecting the camera module...</div>
+  </div>
+
+  <!-- Named presets of the exposure + image-processing settings -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>Presets <span class="sub">for the <span class="sensor-name">MIPI</span></span></h2>
+    <div class="presets-bar">
+      <select id="preset-select"></select>
+      <button class="reload-btn" id="preset-apply">Apply</button>
+      <button class="reload-btn" id="preset-delete">Delete</button>
+      <span class="control-hint" id="preset-active"></span>
+    </div>
+    <div class="presets-bar">
+      <input type="text" id="preset-name" maxlength="31" placeholder="Preset name">
+      <button class="reload-btn" id="preset-save">Save current settings as preset</button>
+    </div>
+    <div class="control-hint">A preset holds everything on the Exposure &amp; White balance and Image processing cards.
+      Applying one also makes it the startup settings. Presets belong to the camera module they were saved on;
+      only this module's are listed. <span id="preset-other"></span></div>
+
+    <div class="control-row" style="margin-top:14px">
+      <div class="control-header">
+        <label class="control-name"><input type="checkbox" id="pa-enabled"> Switch presets automatically with the light</label>
+        <span class="control-value" id="pa-light">–</span>
+      </div>
+      <div class="presets-bar">
+        <span class="control-hint">Lamp light:</span><select id="pa-artificial"></select>
+        <span class="control-hint">Daylight:</span><select id="pa-natural"></select>
+        <span class="control-hint">Very warm lamp light:</span><select id="pa-low"></select>
+        <span class="control-hint">after</span><select id="pa-hold">
+          <option value="30">30 s</option><option value="60">1 min</option><option value="120">2 min</option>
+          <option value="300">5 min</option><option value="900">15 min</option></select>
+      </div>
+      <div class="presets-bar">
+        <span class="control-hint">Daylight above red/blue</span>
+        <input type="number" id="pa-above" min="0.2" max="5" step="0.05" style="min-width:0;width:80px">
+        <span class="control-hint">lamp light below</span>
+        <input type="number" id="pa-below" min="0.2" max="5" step="0.05" style="min-width:0;width:80px">
+      </div>
+      <div class="control-hint">Uses the white-balance gains (red / blue) that automatic white balance settles on:
+        on the SC2336 about 0.3 under lamps and 0.8 in daylight. Saved per module. In between (mixed light) nothing changes, and the light
+        must stay changed for the chosen time. Needs automatic adjustments on. A preset you apply by hand stays
+        until the light changes.</div>
+    </div>
+    <div id="preset-status" class="status"></div>
+  </div>
+
+  <!-- Exposure and white balance (spans both columns on wide screens) -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>Exposure &amp; White balance</h2>
+    <div class="live-grid">
+      <div class="info-item"><div class="key">Exposure</div><div class="val" id="st-exposure">–</div></div>
+      <div class="info-item"><div class="key">Gain</div><div class="val" id="st-gain">–</div></div>
+      <div class="info-item"><div class="key">Sensor fps</div><div class="val" id="st-fps">–</div></div>
+      <div class="info-item"><div class="key">Blown out</div><div class="val" id="st-clipped">–</div></div>
+      <div class="info-item"><div class="key">Near-black</div><div class="val" id="st-dark">–</div></div>
+      <div class="info-item" title="Sharpness of the centre of the picture. Turn the lens slowly and stop where this peaks. Click to reset the best value."
+           style="cursor:pointer" onclick="aecSend({ focus_reset: true }, 'Best focus reset.')"><div class="key">Focus (best)</div><div class="val" id="st-focus">–</div></div>
+      <div class="info-item" title="Burn the focus score into the top-left corner of the video, to focus the lens while watching any RTSP viewer. Not saved.">
+        <div class="key">Focus on video</div>
+        <div class="val"><input type="checkbox" id="aec-focus-overlay"></div>
+      </div>
+      <div class="info-item"><div class="key">WB gains R / B</div><div class="val" id="st-wb">–</div></div>
+      <div class="info-item"><div class="key">White tint</div><div class="val" id="st-tint">–</div></div>
+    </div>
+
+    <div class="control-row">
+      <div class="control-header">
+        <label class="control-name" for="aec-auto">Automatic adjustments</label>
+        <input type="checkbox" id="aec-auto">
+      </div>
+      <div class="control-hint" id="aec-auto-state">When on, the camera balances colour so white looks white whatever the light. Turn off to use the gains below exactly.</div>
+      <div class="control-hint">Exposure and gain are set by Espressif's IPA, configured in main/cfg/sc2336_custom.json.</div>
+    </div>
+
+    <div class="control-row" id="aec-interval-row">
+      <div class="control-header">
+        <label class="control-name" for="aec-interval">Check every</label>
+        <select id="aec-interval">
+          <option value="0.5">0.5 s</option>
+          <option value="1">1 s</option>
+          <option value="2">2 s</option>
+          <option value="5">5 s</option>
+          <option value="10">10 s</option>
+          <option value="30">30 s</option>
+          <option value="60">60 s</option>
+        </select>
+      </div>
+      <div class="control-hint">How often a frame is analysed once settled. Longer uses less CPU, but a change of light can go uncorrected until the next check. While correcting it re-checks every 1.5 s.</div>
+    </div>
+
+    <div class="control-row" id="wb-warmth-row">
+      <div class="control-header">
+        <span class="control-name">White balance warmth</span>
+        <span class="control-value" id="wb-warmth-val">–</span>
+      </div>
+      <input type="range" id="wb-warmth" min="-10" max="20" step="1">
+      <div class="control-hint">0 makes whites neutral. Raise it to keep some of the room's warm glow; lower it for a cooler look. Used by automatic white balance.</div>
+    </div>
+
+    <div class="control-row" id="wb-red-row">
+      <div class="control-header">
+        <span class="control-name">White balance: red gain</span>
+        <span class="control-value" id="wb-red-val">–</span>
+      </div>
+      <input type="range" id="wb-red" min="0.25" max="3.9" step="0.01">
+    </div>
+
+    <div class="control-row" id="wb-blue-row">
+      <div class="control-header">
+        <span class="control-name">White balance: blue gain</span>
+        <span class="control-value" id="wb-blue-val">–</span>
+      </div>
+      <input type="range" id="wb-blue" min="0.25" max="3.9" step="0.01">
+      <div class="control-hint" id="wb-hint">Used when automatic adjustments are off. 1.00 / 1.00 is the uncorrected sensor colour.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="reload-btn" id="aec-save">Save as startup settings</button>
+      <button class="reload-btn" id="aec-reset">Reset to defaults</button>
+    </div>
+    <div id="aec-status" class="status"></div>
+  </div>
+
+  <!-- ISP image processing (spans both columns on wide screens) -->
+  <div class="card" style="grid-column: 1 / -1;">
+    <h2>Image processing <span class="sub">for the <span class="sensor-name">MIPI</span></span></h2>
+    <div class="isp-graphs">
+      <div class="isp-graph">
+        <h3>Tone curve</h3>
+        <svg id="gamma-svg" viewBox="0 0 256 256"></svg>
+        <div class="control-hint">Drag the points: input brightness left to right, output bottom to top. Higher in the middle brightens midtones.</div>
+        <div class="preset-row">
+          <button data-gamma="default" title="This module's built-in default">Default</button>
+          <button data-gamma="power72">Plain gamma 0.72</button>
+          <button data-gamma="shadows">Lift shadows</button>
+          <button data-gamma="contrast">More contrast</button>
+          <button data-gamma="linear">Linear</button>
+        </div>
+      </div>
+      <div class="isp-graph">
+        <h3>Colour correction</h3>
+        <canvas id="ccm-canvas" width="340" height="340"></canvas>
+        <div class="control-hint">Drag R, G or B to move where pure red, green or blue land on the colour wheel (rings: uncorrected). Y, C, M follow. Further out = more saturated.</div>
+        <div class="ccm-grid" id="ccm-grid"></div>
+        <div class="preset-row">
+          <label class="control-hint" style="display:flex;align-items:center;gap:4px;">
+            <input type="checkbox" id="ccm-neutral" checked> keep greys neutral (rows sum to 1)</label>
+        </div>
+        <div class="preset-row">
+          <button data-ccm="default" title="This module's built-in default">Default</button>
+          <button data-ccm="identity">None (identity)</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="control-row sensor-black-level"><div class="control-header"><span class="control-name">Black level</span>
+      <span class="control-value" id="isp-black-val">–</span></div>
+      <input type="range" id="isp-black" min="0" max="64" step="1">
+      <div class="control-hint">Sensor black offset left in the picture.
+        Lower = deeper blacks; 0 can crush dark colours. Sensor default 65.</div></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Brightness</span>
+      <span class="control-value" id="isp-brightness-val">–</span></div>
+      <input type="range" id="isp-brightness" min="-128" max="127" step="1"></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Contrast</span>
+      <span class="control-value" id="isp-contrast-val">–</span></div>
+      <input type="range" id="isp-contrast" min="0" max="255" step="1">
+      <div class="control-hint">128 = neutral.</div></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Saturation</span>
+      <span class="control-value" id="isp-saturation-val">–</span></div>
+      <input type="range" id="isp-saturation" min="0" max="255" step="1">
+      <div class="control-hint">128 = neutral.</div></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Hue</span>
+      <span class="control-value" id="isp-hue-val">–</span></div>
+      <input type="range" id="isp-hue" min="0" max="360" step="1">
+      <div class="control-hint">Rotates every colour together; 0 = none.</div></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Noise reduction</span>
+      <span class="control-value" id="isp-denoise-val">–</span></div>
+      <input type="range" id="isp-denoise" min="0" max="20" step="1">
+      <div class="control-hint">Bilateral filter level; 0 = off. Higher is smoother but softer.</div></div>
+    <div class="control-row"><div class="control-header">
+      <label class="control-name" for="isp-sharpen-en">Sharpening</label>
+      <input type="checkbox" id="isp-sharpen-en"></div></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Sharpen strong edges (above high threshold)</span>
+      <span class="control-value" id="isp-sh-h-val">–</span></div>
+      <input type="range" id="isp-sh-h" min="0" max="3" step="0.05"></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Sharpen fine detail (between thresholds)</span>
+      <span class="control-value" id="isp-sh-m-val">–</span></div>
+      <input type="range" id="isp-sh-m" min="0" max="3" step="0.05"></div>
+    <div class="control-row"><div class="control-header"><span class="control-name">Sharpen thresholds (low / high)</span>
+      <span class="control-value" id="isp-sh-t-val">–</span></div>
+      <input type="range" id="isp-sh-lt" min="0" max="255" step="1">
+      <input type="range" id="isp-sh-ht" min="0" max="255" step="1">
+      <div class="control-hint">Detail weaker than the low threshold (mostly noise) is not sharpened.</div></div>
+
+    <div class="btn-row">
+      <button class="reload-btn" id="isp-save">Save as startup settings</button>
+      <button class="reload-btn" id="isp-reset">Reset to defaults</button>
+    </div>
+    <div id="isp-status" class="status"></div>
+  </div>
+
+  <!-- V4L2 Camera Controls (spans both columns on wide screens) -->
+  <div class="card" id="v4l2-card" style="grid-column: 1 / -1;">
+    <h2>Camera Controls (V4L2)</h2>
+    <div id="loading"><span class="spinner"></span> Loading controls...</div>
+    <div id="controls-container" style="display:none;">
+      <div id="controls-list"></div>
+      <div id="ctrl-status" class="status"></div>
+      <button class="reload-btn" onclick="loadControls()">&#8635; Refresh Controls</button>
+    </div>
+  </div>
+
+</div>

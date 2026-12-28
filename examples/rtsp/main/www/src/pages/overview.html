@@ -1,0 +1,104 @@
+<!-- Overview: streams, device and a summary of each camera -->
+<div class="grid page" id="page-overview" hidden>
+
+  <!-- Stream URLs -->
+  <div class="card">
+    <h2>RTSP Streams</h2>
+    <div id="streams-container">
+      <div style="color:var(--subtext);font-size:0.85rem;">
+        <span class="spinner"></span> Loading stream info...
+      </div>
+    </div>
+    <div id="stream-status" class="status"></div>
+  </div>
+
+  <!-- Device Info -->
+  <div class="card">
+    <h2>Device Info</h2>
+    <div class="info-grid" id="info-grid">
+      <div class="info-item">
+        <div class="key">Device</div>
+        <div class="val" id="info-device">–</div>
+      </div>
+      <div class="info-item">
+        <div class="key">IP Address</div>
+        <div class="val" id="info-ip">–</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Main Stream</div>
+        <div class="val" id="info-main-res">–</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Firmware</div>
+        <div class="val" id="info-fw">–</div>
+      </div>
+      <div class="info-item">
+        <div class="key">Up for</div>
+        <div class="val" id="info-uptime">–</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Network: Ethernet first, Wi-Fi through the ESP32-C5 as fallback -->
+  <div class="card">
+    <h2>Network <span class="sub">Ethernet, Wi-Fi fallback</span></h2>
+    <div class="live-grid">
+      <div class="info-item"><div class="key">In use</div><div class="val" id="net-active">–</div></div>
+      <div class="info-item"><div class="key">Ethernet</div><div class="val" id="net-eth">–</div></div>
+      <div class="info-item"><div class="key">Wi-Fi</div><div class="val" id="net-wifi">–</div></div>
+      <div class="info-item"><div class="key">Wi-Fi address</div><div class="val" id="net-wifi-ip">–</div></div>
+      <div class="info-item"><div class="key">Signal</div><div class="val" id="net-rssi">–</div></div>
+      <div class="info-item"><div class="key" id="net-fw-key">Co-processor firmware</div><div class="val" id="net-fw">–</div></div>
+      <div class="info-item"><div class="key">Video bitrate</div><div class="val" id="net-kbps">–</div></div>
+    </div>
+    <div class="presets-bar" style="margin-top:12px">
+      <input type="text" id="net-ssid" maxlength="32" placeholder="Wi-Fi network (SSID)" autocomplete="off">
+      <input type="password" id="net-pass" maxlength="64" placeholder="Password (blank: keep saved)" autocomplete="new-password">
+    </div>
+    <div class="presets-bar">
+      <select id="net-mode">
+        <option value="fallback">Use Wi-Fi when Ethernet is not connected</option>
+        <option value="always">Keep Wi-Fi on alongside Ethernet (testing)</option>
+        <option value="off">Wi-Fi off</option>
+      </select>
+      <button class="reload-btn" id="net-save">Save</button>
+      <button class="reload-btn" id="net-forget">Forget network</button>
+    </div>
+    <div class="control-hint">Wi-Fi starts a few seconds after the Ethernet link goes down (or 20 s after a link
+      gets no address) and stops once Ethernet is back. Over Wi-Fi the camera has a different address,
+      and the main stream drops to a lower bitrate (<span id="net-kbps-wifi">–</span> kbps instead of
+      <span id="net-kbps-eth">–</span>) so that two viewers fit.</div>
+    <div id="net-status" class="status"></div>
+  </div>
+
+  <!-- MIPI CSI camera module summary (SC2336) -->
+  <div class="card">
+    <h2><span class="sensor-name">MIPI</span> camera <span class="sub">MIPI CSI · /stream</span></h2>
+    <div class="live-grid">
+      <div class="info-item"><div class="key">Preset</div><div class="val" id="ov-preset">–</div></div>
+      <div class="info-item"><div class="key">Light</div><div class="val" id="ov-light">–</div></div>
+      <div class="info-item"><div class="key">Exposure</div><div class="val" id="ov-exposure">–</div></div>
+      <div class="info-item"><div class="key">Gain</div><div class="val" id="ov-gain">–</div></div>
+      <div class="info-item"><div class="key">Frame rate</div><div class="val" id="ov-fps">–</div></div>
+      <div class="info-item"><div class="key">Brightness</div><div class="val" id="ov-mean">–</div></div>
+      <div class="info-item"><div class="key">Automatic</div><div class="val" id="ov-auto">–</div></div>
+      <div class="info-item"><div class="key">White balance</div><div class="val" id="ov-awb">–</div></div>
+    </div>
+    <a class="card-link" href="#/csi">Exposure, image processing and presets &rarr;</a>
+  </div>
+
+  <!-- USB (UVC) camera summary -->
+  <div class="card">
+    <h2>USB camera <span class="sub">UVC · /usb</span></h2>
+    <div class="live-grid">
+      <div class="info-item"><div class="key">Status</div><div class="val" id="sum-usb-state">–</div></div>
+      <div class="info-item"><div class="key">Device</div><div class="val" id="sum-usb-device">–</div></div>
+      <div class="info-item"><div class="key">Format</div><div class="val" id="sum-usb-format">–</div></div>
+      <div class="info-item"><div class="key">Frame rate</div><div class="val" id="sum-usb-fps">–</div></div>
+      <div class="info-item"><div class="key">Bitrate</div><div class="val" id="sum-usb-kbps">–</div></div>
+      <div class="info-item"><div class="key">Keyframe every</div><div class="val" id="sum-usb-gop">–</div></div>
+    </div>
+    <a class="card-link" href="#/usb">Camera controls &rarr;</a>
+  </div>
+
+</div>

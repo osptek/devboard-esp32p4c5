@@ -1,0 +1,474 @@
+# SPDX-FileCopyrightText: 2026 Stephen Cox
+# SPDX-License-Identifier: Apache-2.0
+
+menu "RTSP Camera Configuration"
+
+    menu "Ethernet (PoE adapter, IP101 PHY)"
+        config ETH_ENABLE
+            bool "Use Ethernet"
+            default y
+            help
+                Use the optional PoE Ethernet adapter when it is fitted. Without
+                it the PHY does not answer and Wi-Fi takes over. The adapter's
+                MDC (GPIO 53) is also the speaker amplifier enable; turn this
+                off on a Wi-Fi-only board to free that pin (AUDIO_PA_GPIO).
+
+        config ETH_MDC_GPIO
+            int "EMAC MDC GPIO"
+            depends on ETH_ENABLE
+            default 53
+            range 0 54
+            help
+                GPIO number for EMAC MDC signal.
+
+        config ETH_MDIO_GPIO
+            int "EMAC MDIO GPIO"
+            depends on ETH_ENABLE
+            default 49
+            range 0 54
+            help
+                GPIO number for EMAC MDIO signal.
+
+        config ETH_PHY_RST_GPIO
+            int "Ethernet PHY reset GPIO"
+            depends on ETH_ENABLE
+            default 36
+            range -1 54
+            help
+                GPIO number for IP101 PHY reset. Set to -1 to disable.
+
+        config ETH_PHY_ADDR
+            int "IP101 PHY address"
+            depends on ETH_ENABLE
+            default 1
+            range 0 31
+            help
+                MDIO address of the IP101 PHY (typically 1).
+
+        config ETH_CLK_GPIO
+            int "EMAC REF_CLK GPIO"
+            depends on ETH_ENABLE
+            default 50
+            range 0 54
+            help
+                GPIO number of the 50 MHz RMII reference clock, an input from the PHY.
+
+        config ETH_TX_EN_GPIO
+            int "RMII TX_EN GPIO"
+            depends on ETH_ENABLE
+            default 33
+            range 0 54
+
+        config ETH_TXD0_GPIO
+            int "RMII TXD0 GPIO"
+            depends on ETH_ENABLE
+            default 34
+            range 0 54
+
+        config ETH_TXD1_GPIO
+            int "RMII TXD1 GPIO"
+            depends on ETH_ENABLE
+            default 35
+            range 0 54
+
+        config ETH_CRS_DV_GPIO
+            int "RMII CRS_DV GPIO"
+            depends on ETH_ENABLE
+            default 51
+            range 0 54
+
+        config ETH_RXD0_GPIO
+            int "RMII RXD0 GPIO"
+            depends on ETH_ENABLE
+            default 52
+            range 0 54
+
+        config ETH_RXD1_GPIO
+            int "RMII RXD1 GPIO"
+            depends on ETH_ENABLE
+            default 47
+            range 0 54
+    endmenu
+
+    menu "Wi-Fi (ESP32-C5 co-processor)"
+
+        config WIFI_FALLBACK_ENABLE
+            bool "Use Wi-Fi when Ethernet is not connected"
+            default y
+            help
+                Start a Wi-Fi station through the board's ESP32-C5
+                (ESP-Hosted over SDIO, esp_wifi_remote) when Ethernet has no link or no
+                address, and stop it once Ethernet is back. Without Ethernet
+                (ETH_ENABLE off) the station starts at boot. The network and
+                password are set at run time (POST /api/wifi, web page) and
+                kept in NVS; until one is saved, main/wifi_default.h (if
+                present, gitignored) supplies it. The SDIO pins and
+                co-processor reset (GPIO 54) are set in the ESP-Hosted
+                component's options (sdkconfig.defaults).
+
+        config WIFI_FALLBACK_NO_LINK_S
+            int "Seconds without an Ethernet link before Wi-Fi starts"
+            depends on WIFI_FALLBACK_ENABLE
+            default 4
+            range 1 600
+            help
+                No cable or a switch that is off is reported by the PHY, so
+                Wi-Fi can start soon. Auto-negotiation takes ~2-3 s after
+                start-up or a replug; shorter values may start Wi-Fi briefly
+                while a cable is plugged in.
+
+        config WIFI_FALLBACK_DELAY_S
+            int "Seconds with a link but no Ethernet address before Wi-Fi starts"
+            depends on WIFI_FALLBACK_ENABLE
+            default 20
+            range 1 600
+            help
+                With a link but no IP address (DHCP not answering), Wi-Fi
+                starts after this long.
+
+        config WIFI_FALLBACK_ETH_STABLE_S
+            int "Seconds Ethernet must be back before Wi-Fi stops"
+            depends on WIFI_FALLBACK_ENABLE
+            default 10
+            range 0 600
+            help
+                Avoids switching back and forth on a flapping cable.
+
+    endmenu
+
+    menu "Camera (MIPI CSI, SC2336)"
+        config CAMERA_SCCB_FREQ
+            int "Camera SCCB I2C frequency (Hz)"
+            default 100000
+            range 10000 400000
+            help
+                I2C clock frequency used when communicating with the camera sensor
+                over SCCB.  The SCCB bus is shared with the ES8311 audio codec
+                (same I2C port and GPIO pins).
+                100 kHz is the safe default; 400 kHz may be used if the bus is short.
+
+        config CAMERA_RESET_GPIO
+            int "Camera sensor reset GPIO (-1 = none)"
+            default -1
+            range -1 54
+            help
+                GPIO connected to the sensor's reset pin.
+                The board drives the CSI connectors' reset from GPIO 26 through
+                an inverting transistor whose pull-down already leaves the
+                sensor running, so keep -1: the driver would hold it in reset.
+
+        config CAMERA_PWDN_GPIO
+            int "Camera sensor power-down GPIO (-1 = none)"
+            default -1
+            range -1 54
+            help
+                GPIO connected to the sensor's power-down pin.
+                Not wired on this board (-1).
+
+        config CAMERA_AUTO_TUNING
+            bool "Automatic white balance on by default"
+            default y
+            help
+                Default for the web UI's "Automatic adjustments" switch. When
+                on, the firmware samples frames and balances white. Exposure
+                and gain are always automatic: Espressif's IPA sets them from
+                main/cfg/sc2336_custom.json.
+    endmenu
+
+    menu "USB camera (UVC)"
+        config USB_CAMERA_ENABLE
+            bool "Stream a USB (UVC) camera as a second RTSP stream"
+            default y
+            help
+                Starts the USB host on the ESP32-P4's high-speed USB port and
+                waits for a UVC camera. A camera that offers H.264 is relayed
+                as-is (no re-encoding) on RTSP_USB_STREAM_PATH. Unplugging and
+                replugging is handled; while no camera is present the path
+                answers 503 so clients retry.
+
+        config USB_CAMERA_WIDTH
+            int "Requested width"
+            depends on USB_CAMERA_ENABLE
+            default 1920
+            help
+                The camera's H.264 mode with this size is used, or failing
+                that the largest one that is not wider.
+
+        config USB_CAMERA_HEIGHT
+            int "Requested height"
+            depends on USB_CAMERA_ENABLE
+            default 1080
+
+        config USB_CAMERA_FPS
+            int "Requested frame rate"
+            depends on USB_CAMERA_ENABLE
+            default 15
+            range 1 60
+            help
+                Falls back to the camera's default rate if it rejects this one.
+
+        config USB_CAMERA_KEYFRAME_REQUEST_MS
+            int "Ask the camera for a keyframe after this long without one (ms, 0 = never)"
+            depends on USB_CAMERA_ENABLE
+            default 2000
+            range 0 60000
+            help
+                The camera's H.264 is relayed unchanged, so its own keyframe
+                interval (5-11 s on the GUV3100) sets how long a damaged frame
+                stays on screen, and is longer than HomeKit Secure Video
+                accepts (4 s). Cameras with the UVC H.264 extension unit take
+                a keyframe request (picture type control). Requests stop if
+                the camera ignores the first few.
+
+        config USB_CAMERA_HANG_RESTART_S
+            int "Restart the board if the USB camera task is stuck this long (s, 0 = never)"
+            depends on USB_CAMERA_ENABLE
+            default 120
+            range 0 3600
+            help
+                After the GUV3100 stops answering, the USB camera task has been
+                seen blocked for hours inside the stream clean-up, with the
+                camera never coming back. A watchdog in the relay task records
+                the step the camera task is stuck in (event "hung" in the
+                event history, which survives the restart) and restarts the
+                board, which re-enumerates the camera. The main stream drops
+                for the ~10 s restart.
+
+        config RTSP_USB_STREAM_PATH
+            string "USB camera stream URL path"
+            depends on USB_CAMERA_ENABLE
+            default "usb"
+            help
+                e.g. rtsp://<ip>/usb
+    endmenu
+
+    menu "Over-the-air updates"
+        config OTA_TOKEN
+            string "Upload token (empty = no token required)"
+            default ""
+            help
+                If set, POST /api/ota must send this value in an
+                X-OTA-Token header. Anyone who can reach the web server can
+                otherwise replace the firmware.
+
+        config OTA_HEALTHY_AFTER_S
+            int "Seconds of healthy running before a new image is kept"
+            default 30
+            range 5 600
+            help
+                After an update the new image runs on probation. Once start-up
+                has completed and this long has passed it marks itself valid;
+                if it crashes or resets first, the bootloader returns to the
+                previous image.
+    endmenu
+
+    menu "RTSP Server"
+        config RTSP_PORT
+            int "RTSP server TCP port"
+            default 554
+            range 1 65535
+            help
+                TCP port for the RTSP server. Standard RTSP port is 554.
+
+        config RTSP_MAIN_STREAM_PATH
+            string "Main stream URL path"
+            default "stream"
+            help
+                URL path for the main (full-resolution) RTSP stream.
+                e.g., rtsp://<ip>/stream
+
+        config RTSP_MAX_CLIENTS_PER_STREAM
+            int "Maximum RTSP clients per stream"
+            default 4
+            range 1 8
+            help
+                Maximum number of simultaneous RTSP clients per stream.
+    endmenu
+
+    menu "Video - Main Stream (1080p)"
+        config VIDEO_MAIN_WIDTH
+            int "Main stream width"
+            default 1920
+            help
+                Horizontal resolution of the main RTSP stream.
+
+        config VIDEO_MAIN_HEIGHT
+            int "Main stream height"
+            default 1080
+            help
+                Vertical resolution of the main RTSP stream.
+
+        config VIDEO_MAIN_FPS
+            int "Main stream frames per second"
+            default 30
+            range 1 30
+            help
+                Frame rate for the main RTSP stream.
+
+        config VIDEO_MAIN_BITRATE_KBPS
+            int "Main stream H264 bitrate (kbps)"
+            default 4096
+            range 512 16384
+            help
+                Target H264 bitrate for the main stream in kbps.
+
+        config VIDEO_WIFI_BITRATE_KBPS
+            int "Main stream H264 bitrate while on Wi-Fi (kbps)"
+            depends on WIFI_FALLBACK_ENABLE
+            default 2048
+            range 256 16384
+            help
+                Rate-control target while the camera is on its Wi-Fi fallback.
+                The bitrate goes back to VIDEO_MAIN_BITRATE_KBPS when
+                Ethernet returns.
+
+        config VIDEO_WIFI_PACE_KBPS
+            int "Pace RTP sending on Wi-Fi to this rate (kbps, 0 = off)"
+            depends on WIFI_FALLBACK_ENABLE
+            default 10000
+            range 0 100000
+            help
+                While on Wi-Fi, all RTSP clients together send RTP at no more
+                than this rate (a token bucket shared by the clients' sender
+                tasks, with an 8 KB burst allowance). A 1080p keyframe is then
+                spread over tens of milliseconds instead of being written at
+                once: bursts overflowed the co-processor's queue, and each
+                lost segment cost TCP a 1-2 s retransmission timeout (two
+                viewers at once). Keep it well above the
+                stream's peak bitrate (noisy night scenes encode several times
+                VIDEO_WIFI_BITRATE_KBPS), or frames queue up and clients skip to
+                the next keyframe. RTP timestamps are unaffected. Ethernet is
+                never paced.
+
+        config VIDEO_MAIN_QP_MIN
+            int "Main stream H.264 minimum QP"
+            default 20
+            range 10 51
+
+        config VIDEO_MAIN_QP_MAX
+            int "Main stream H.264 maximum QP"
+            default 44
+            range 10 51
+            help
+                Upper bound on the quantiser (higher = coarser). It takes
+                priority over VIDEO_MAIN_BITRATE_KBPS: if the picture needs
+                more bits at this QP, the bitrate goes over the target. In a
+                dark room, with sensor noise at full gain, 34 gave 27 Mbit/s
+                and 44 gave 4 Mbit/s for a 4 Mbit/s target. Several viewers
+                at 27 Mbit/s overload a 100 Mbit/s link.
+                On static scenes the hardware rate control may drift towards
+                this ceiling, so lower values keep a well-lit still picture
+                sharper.
+
+        config VIDEO_MAIN_IDR_INTERVAL_S
+            int "Main stream keyframe (IDR) interval (seconds)"
+            default 1
+            range 1 10
+            help
+                Time between H264 keyframes. The encoder GOP is derived from it
+                as VIDEO_MAIN_FPS * this value (e.g. 15 fps -> 15 frames).
+                1-2 s suits Frigate, which cuts recording segments on keyframes
+                and can only start live view at one; HomeKit Secure Video
+                accepts up to 4 s. Shorter intervals cost picture quality at a
+                fixed bitrate.
+    endmenu
+
+    menu "Web Server"
+        config WEB_SERVER_PORT
+            int "HTTP web server port"
+            default 80
+            range 1 65535
+            help
+                TCP port for the HTTP web server.
+
+        config WEB_SERVER_MAX_OPEN_SOCKETS
+            int "Maximum open sockets for web server"
+            default 7
+            range 2 12
+            help
+                Maximum simultaneous connections to the web server.
+    endmenu
+
+    menu "Audio (ES8311)"
+        config AUDIO_I2C_SCL_GPIO
+            int "I2C SCL GPIO for ES8311"
+            default 8
+            range 0 54
+            help
+                GPIO number for I2C clock (SCL) connected to ES8311.
+
+        config AUDIO_I2C_SDA_GPIO
+            int "I2C SDA GPIO for ES8311"
+            default 7
+            range 0 54
+            help
+                GPIO number for I2C data (SDA) connected to ES8311.
+
+        config AUDIO_I2S_MCLK_GPIO
+            int "I2S MCLK GPIO for ES8311"
+            default 13
+            range 0 54
+            help
+                GPIO number for I2S master clock (MCLK).
+
+        config AUDIO_I2S_BCLK_GPIO
+            int "I2S BCLK GPIO for ES8311"
+            default 12
+            range 0 54
+            help
+                GPIO number for I2S bit clock (BCLK).
+
+        config AUDIO_I2S_WS_GPIO
+            int "I2S WS/LRCK GPIO for ES8311"
+            default 10
+            range 0 54
+            help
+                GPIO number for I2S word select (WS / LRCK).
+
+        config AUDIO_I2S_DOUT_GPIO
+            int "I2S DOUT GPIO (ESP -> ES8311)"
+            default 9
+            range 0 54
+            help
+                GPIO number for I2S data output from ESP to ES8311 (speaker).
+
+        config AUDIO_I2S_DIN_GPIO
+            int "I2S DIN GPIO (ES8311 -> ESP)"
+            default 11
+            range 0 54
+            help
+                GPIO number for I2S data input from ES8311 to ESP (microphone).
+
+        config AUDIO_PA_GPIO
+            int "Power amplifier enable GPIO"
+            default -1 if ETH_ENABLE
+            default 53
+            range -1 54
+            help
+                GPIO number for the speaker power amplifier enable pin (active high).
+                Set to -1 to leave it alone. GPIO 53 is also the PoE adapter's
+                Ethernet MDC, so it is -1 when Ethernet is enabled (the
+                firmware only records from the microphone).
+
+        config AUDIO_SAMPLE_RATE
+            int "Audio sample rate (Hz)"
+            default 16000
+            help
+                Audio sample rate in Hz (e.g., 8000, 16000, 44100, 48000).
+
+        config AUDIO_VOLUME
+            int "Output volume (0-100)"
+            default 70
+            range 0 100
+            help
+                ES8311 speaker output volume (0 = mute, 100 = maximum).
+
+        config AUDIO_MIC_GAIN_DB
+            int "Microphone gain (dB)"
+            default 20
+            range 0 60
+            help
+                ES8311 microphone input gain in dB.
+    endmenu
+
+endmenu

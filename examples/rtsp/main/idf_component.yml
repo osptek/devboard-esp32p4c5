@@ -1,0 +1,38 @@
+## IDF Component Manager manifest file
+version: 1.0.0
+description: RTSP network camera for the OSPTEK ESP32-P4C5 development board
+license: Apache-2.0
+
+dependencies:
+  idf: '>=6.1'
+
+  ## Camera sensor driver and V4L2 video stack: one release train (esp_video
+  ## 2.6.0 requires esp_cam_sensor 2.7.*, esp_ipa 2.5.*, esp_h264 1.4.*).
+  ## esp_cam_sensor is a patched copy (components/README.md).
+  espressif/esp_cam_sensor:
+    version: "2.7.0"
+    override_path: ../components/esp_cam_sensor
+  espressif/esp_video: "2.6.0"
+  espressif/esp_ipa: "2.5.0"
+  espressif/esp_h264: "1.4.1"
+  espressif/esp_sccb_intf: "1.0.1"
+
+  ## USB (UVC) camera host driver, a patched copy (components/README.md), and
+  ## the USB host library it uses
+  espressif/usb_host_uvc:
+    version: "2.6.0"
+    override_path: ../components/usb_host_uvc
+  espressif/usb: "1.7.0"
+
+  ## ES8311 audio codec
+  espressif/esp_codec_dev: "1.5.4"
+
+  ## IP101 Ethernet PHY (PoE adapter)
+  espressif/ip101: "1.1.0"
+
+  espressif/cjson: "1.7.19~2"
+
+  ## Wi-Fi through the ESP32-C5 over SDIO. The C5's firmware should be the
+  ## same ESP-Hosted version (tools/c5_firmware/README.md), so this is pinned.
+  espressif/esp_hosted: "2.13.1"
+  espressif/esp_wifi_remote: "1.6.5"
