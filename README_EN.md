@@ -222,9 +222,9 @@ RMII pin mapping (ESP32-P4 GPIO):
 
 ### Schematic
 
-<p align="center"><img alt="ESP32-P4C5 Development Board schematic" src="./images/schematic.jpg" width="900" /></p>
+<p align="center"><img alt="ESP32-P4C5 Development Board carrier schematic V1.6" src="./images/schematic.jpg" width="900" /></p>
 
-Full schematic PDF: [docs/ESP32-P4C5-Module_Schematic_V1.5.pdf](./docs/ESP32-P4C5-Module_Schematic_V1.5.pdf).
+Full schematic PDF: [docs/ESP32-P4C5-Module_Schematic_V1.6.pdf](./docs/ESP32-P4C5-Module_Schematic_V1.6.pdf).
 
 Carrier PCBA 3D model (STEP): [docs/ESP32-P4C5-Module_Carrier_V1.5.step](./docs/ESP32-P4C5-Module_Carrier_V1.5.step), for enclosure and mechanical design.
 
@@ -236,6 +236,7 @@ Carrier PCBA 3D model (STEP): [docs/ESP32-P4C5-Module_Carrier_V1.5.step](./docs/
 | 20251024 | V1.2 | PCB optimization; added input TVS                                                                |
 | 20260228 | V1.3 | MIPI-CSI reset pull-up changed to 1.8 V (open-drain IO recommended); carrier compatible with P4C6 and P4C5 modules |
 | 20260901 | V1.5 | Added configurable 0 Ω C5/C6 BOOT-selection links                                                |
+| — | V1.6 | Updated the carrier schematic with R4 (0 Ω), the LCD_EN net label and revised ESD protection part numbers. |
 
 ## Module
 
@@ -308,7 +309,7 @@ devboard-esp32p4c5/
 
 - [ESP32-P4C5-Module User Guide (EN)](./docs/ESP32-P4C5-Module_UserGuide_EN_20260910.pdf)
 - [ESP32-P4C5-Module 使用指南 (CN, includes schematic)](./docs/ESP32-P4C5-Module_UserGuide_CN_20260910.pdf)
-- [ESP32-P4C5-Module Carrier Schematic V1.5](./docs/ESP32-P4C5-Module_Schematic_V1.5.pdf)
+- [ESP32-P4C5-Module Carrier Schematic V1.6](./docs/ESP32-P4C5-Module_Schematic_V1.6.pdf)
 - [ESP32-P4C5-Module Carrier STEP V1.5](./docs/ESP32-P4C5-Module_Carrier_V1.5.step)
 - [4-inch enclosure front STEP V1.0](./docs/ESP32-P4C5-Module_Enclosure_4inch_Front_V1.0.step)
 - [4-inch enclosure back STEP V1.0](./docs/ESP32-P4C5-Module_Enclosure_4inch_Back_V1.0.step)
